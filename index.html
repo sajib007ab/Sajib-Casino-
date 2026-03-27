@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>SAJIB CASINO</title>
+
+<style>
+body {
+    font-family: Arial;
+    background: linear-gradient(135deg, #1e1e2f, #3a3a5a);
+    color: white;
+    text-align: center;
+    padding-top: 30px;
+}
+
+.container {
+    background: #2c2c44;
+    padding: 20px;
+    border-radius: 15px;
+    width: 340px;
+    margin: auto;
+    box-shadow: 0 0 25px rgba(255,215,0,0.3);
+}
+
+h2 {
+    color: gold;
+    letter-spacing: 2px;
+}
+
+.coin {
+    width: 120px;
+    height: 120px;
+    margin: 20px auto;
+    border-radius: 50%;
+    background: gold;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: black;
+    transition: transform 1s;
+}
+
+.flip { transform: rotateY(720deg); }
+
+button {
+    padding: 8px 12px;
+    margin: 5px;
+    border-radius: 6px;
+    border: none;
+    background: #ff9800;
+    color: white;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e68900;
+}
+
+input {
+    padding: 6px;
+    margin-top: 8px;
+    border-radius: 5px;
+    border: none;
+}
+
+#history {
+    max-height: 120px;
+    overflow-y: auto;
+    background: #1b1b2b;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 8px;
+    text-align: left;
+    font-size: 12px;
+}
+
+.small {
+    font-size: 11px;
+    color: #bbb;
+}
+</style>
+
+</head>
+<body>
+
+<div class="container">
+<h2>🎰 SAJIB CASINO</h2>
+
+<div class="coin" id="coin">?</div>
+
+<input type="number" id="bet" placeholder="Bet Amount">
+
+<br>
+
+<button onclick="play('Heads')">Heads</button>
+<button onclick="play('Tails')">Tails</button>
+
+<p id="result"></p>
+<p>Balance: ৳<span id="balance">100</span></p>
+
+<p class="small">Win chance: 0.01%</p>
+
+<hr>
+
+<h3>Deposit (bKash)</h3>
+<input type="number" id="depositAmount" placeholder="Amount">
+<button onclick="deposit()">Deposit</button>
+
+<p id="depositMsg"></p>
+
+<hr>
+
+<h3>Game History</h3>
+<div id="history"></div>
+
+</div>
+
+<audio id="flipSound" src="https://www.soundjay.com/misc/sounds/coin-flip-1.mp3"></audio>
+<audio id="winSound" src="https://www.soundjay.com/button/sounds/button-3.mp3"></audio>
+<audio id="loseSound" src="https://www.soundjay.com/button/sounds/button-10.mp3"></audio>
+
+<script>
+let balance = 100;
+let winChance = 0.0001;
+
+function play(choice) {
+    let bet = parseFloat(document.getElementById("bet").value);
+
+    if (!bet || bet <= 0) return alert("Enter valid bet");
+    if (bet > balance) return alert("Not enough balance");
+
+    document.getElementById("flipSound").play();
+
+    let coin = document.getElementById("coin");
+    coin.classList.add("flip");
+
+    setTimeout(() => {
+        coin.classList.remove("flip");
+
+        let isWin = Math.random() < winChance;
+        let result = isWin ? choice : (choice === "Heads" ? "Tails" : "Heads");
+
+        coin.innerText = result;
+
+        let historyText;
+
+        if (choice === result) {
+            let winAmount = bet * 90;
+            balance += winAmount;
+            document.getElementById("result").innerText = "🔥 BIG WIN!";
+            document.getElementById("winSound").play();
+            historyText = `Win: +${winAmount}`;
+        } else {
+            balance -= bet;
+            document.getElementById("result").innerText = "❌ Lose";
+            document.getElementById("loseSound").play();
+            historyText = `Lose: -${bet}`;
+        }
+
+        document.getElementById("balance").innerText = balance.toFixed(2);
+
+        addHistory(choice, result, historyText);
+
+    }, 1000);
+}
+
+function addHistory(choice, result, outcome) {
+    let history = document.getElementById("history");
+    let entry = document.createElement("div");
+    entry.innerText = `${choice} → ${result} | ${outcome}`;
+    history.prepend(entry);
+}
+
+function deposit() {
+    let amount = parseFloat(document.getElementById("depositAmount").value);
+
+    if (!amount || amount <= 0) return alert("Enter valid amount");
+
+    document.getElementById("depositMsg").innerText =
+        "Processing bKash payment...";
+
+    setTimeout(() => {
+        balance += amount;
+        document.getElementById("balance").innerText = balance.toFixed(2);
+        document.getElementById("depositMsg").innerText =
+            "✅ Deposit Successful!";
+    }, 2000);
+}
+</script>
+
+</body>
+</html>
